@@ -8,13 +8,19 @@ import AppInput from '../../src/components/ui/AppInput';
 import EmptyState from '../../src/components/ui/EmptyState';
 import ProgressBar from '../../src/components/ui/ProgressBar';
 import TaskCard from '../../src/components/task/TaskCard';
+import SubjectSummary from '../../src/components/task/SubjectSummary';
 import { useTheme } from '../../src/hooks/useTheme';
 import {
   useDeleteTaskMutation,
   useTasksListQuery,
   useUpdateTaskMutation,
 } from '../../src/features/tasks/useTasksQuery';
-import { filterTasks, getTaskStats, sortByPriority } from '../../src/utils/task';
+import {
+  countBySubject,
+  filterTasks,
+  getTaskStats,
+  sortByPriority,
+} from '../../src/utils/task';
 import { spacing } from '../../src/theme/spacing';
 
 export default function IndexScreen() {
@@ -33,6 +39,7 @@ export default function IndexScreen() {
   const deleteMutation = useDeleteTaskMutation();
 
   const stats = useMemo(() => getTaskStats(tasks), [tasks]);
+  const subjects = useMemo(() => countBySubject(tasks), [tasks]);
   const visible = useMemo(
     () => sortByPriority(filterTasks(tasks, query)),
     [tasks, query]
@@ -116,6 +123,9 @@ export default function IndexScreen() {
           onChangeText={setQuery}
           autoCapitalize="none"
         />
+
+        {}
+        <SubjectSummary subjects={subjects} />
       </View>
 
       <FlatList

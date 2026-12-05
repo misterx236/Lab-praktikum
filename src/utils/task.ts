@@ -46,3 +46,35 @@ export function filterTasks(tasks: Task[], query: string): Task[] {
       t.subject.toLowerCase().includes(q)
   );
 }
+
+
+export interface SubjectCount {
+  subject: string;
+  active: number;
+  completed: number;
+  total: number;
+}
+
+export function countBySubject(tasks: Task[]): SubjectCount[] {
+  const map = new Map<string, SubjectCount>();
+
+  for (const t of tasks) {
+    const key = t.subject.trim();
+    if (!key) continue;
+
+    const entry =
+      map.get(key) ?? { subject: key, active: 0, completed: 0, total: 0 };
+
+    if (t.status === 'active') entry.active++;
+    else entry.completed++;
+    entry.total++;
+
+    map.set(key, entry);
+  }
+
+  return Array.from(map.values()).sort((a, b) => {
+    // сначала по активным (больше — выше), потом по алфавиту
+    if (b.active !== a.active) return b.active - a.active;
+    return a.subject.localeCompare(b.subject, 'ru');
+  });
+}
