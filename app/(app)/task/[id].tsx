@@ -1,14 +1,14 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import Screen from '../../src/components/ui/Screen';
-import AppButton from '../../src/components/ui/AppButton';
-import EmptyState from '../../src/components/ui/EmptyState';
-import { useTasks } from '../../src/hooks/useTasks';
-import { useTheme } from '../../src/hooks/useTheme';
-import { TaskPriority } from '../../src/types/task';
-import { isOverdue } from '../../src/utils/task';
-import { radius, spacing } from '../../src/theme/spacing';
+import Screen from '../../../src/components/ui/Screen';
+import AppButton from '../../../src/components/ui/AppButton';
+import EmptyState from '../../../src/components/ui/EmptyState';
+import { useTasks } from '../../../src/hooks/useTasks';
+import { useTheme } from '../../../src/hooks/useTheme';
+import { TaskPriority } from '../../../src/types/task';
+import { isOverdue } from '../../../src/utils/task';
+import { radius, spacing } from '../../../src/theme/spacing';
 
 const priorityLabel: Record<TaskPriority, string> = {
   high: 'высокий',

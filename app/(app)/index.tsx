@@ -6,20 +6,20 @@ import Animated, {
   Layout,
 } from 'react-native-reanimated';
 import { router } from 'expo-router';
-import Screen from '../src/components/ui/Screen';
-import AppButton from '../src/components/ui/AppButton';
-import AppInput from '../src/components/ui/AppInput';
-import EmptyState from '../src/components/ui/EmptyState';
-import ProgressBar from '../src/components/ui/ProgressBar';
-import TaskCard from '../src/components/task/TaskCard';
-import { useTasks } from '../src/hooks/useTasks';
-import { useTheme } from '../src/hooks/useTheme';
+import Screen from '../../src/components/ui/Screen';
+import AppButton from '../../src/components/ui/AppButton';
+import AppInput from '../../src/components/ui/AppInput';
+import EmptyState from '../../src/components/ui/EmptyState';
+import ProgressBar from '../../src/components/ui/ProgressBar';
+import TaskCard from '../../src/components/task/TaskCard';
+import { useTasks } from '../../src/hooks/useTasks';
+import { useTheme } from '../../src/hooks/useTheme';
 import {
   filterTasks,
   getTaskStats,
   sortByPriority,
-} from '../src/utils/task';
-import { spacing } from '../src/theme/spacing';
+} from '../../src/utils/task';
+import { spacing } from '../../src/theme/spacing';
 
 export default function IndexScreen() {
   const { tasks, toggleTaskStatus, removeTask } = useTasks();

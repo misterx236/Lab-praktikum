@@ -1,17 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import Screen from '../../src/components/ui/Screen';
-import TaskForm from '../../src/components/task/TaskForm';
-import { useTasks } from '../../src/hooks/useTasks';
-import { useTheme } from '../../src/hooks/useTheme';
-import { TaskPriority } from '../../src/types/task';
+import Screen from '../../../src/components/ui/Screen';
+import TaskForm from '../../../src/components/task/TaskForm';
+import { useTasks } from '../../../src/hooks/useTasks';
+import { useTheme } from '../../../src/hooks/useTheme';
+import { TaskPriority } from '../../../src/types/task';
 import {
   clearDraft,
   loadDraft,
   saveDraft,
-} from '../../src/storage/draft';
-import { spacing } from '../../src/theme/spacing';
+} from '../../../src/storage/draft';
+import { spacing } from '../../../src/theme/spacing';
 
 interface InitialState {
   title: string;

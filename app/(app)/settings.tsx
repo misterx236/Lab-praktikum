@@ -1,11 +1,20 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Screen from '../src/components/ui/Screen';
-import { useTheme } from '../src/hooks/useTheme';
-import { radius, spacing } from '../src/theme/spacing';
+import { router } from 'expo-router';
+import Screen from '../../src/components/ui/Screen';
+import AppButton from '../../src/components/ui/AppButton';
+import { useTheme } from '../../src/hooks/useTheme';
+import { useAuth } from '../../src/hooks/useAuth';
+import { radius, spacing } from '../../src/theme/spacing';
 
 export default function SettingsScreen() {
   const { theme, setTheme, colors } = useTheme();
+  const { signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.replace('/(auth)/login');
+  };
 
   return (
     <Screen padded>
@@ -32,13 +41,15 @@ export default function SettingsScreen() {
               {mode === 'light' ? '☀ Светлая' : '🌙 Тёмная'}
             </Text>
             {active ? (
-              <Text style={{ color: colors.primary, fontWeight: '700' }}>
-                
-              </Text>
+              <Text style={{ color: colors.primary, fontWeight: '700' }}>✓</Text>
             ) : null}
           </TouchableOpacity>
         );
       })}
+
+      <View style={{ marginTop: spacing.lg }}>
+        <AppButton title="Выйти" variant="danger" onPress={handleSignOut} />
+      </View>
     </Screen>
   );
 }

@@ -31,7 +31,7 @@ const priorityLabel: Record<Task['priority'], string> = {
   low: 'низкий',
 };
 
-// ── Порог и ограничение смещения (требование 2) ─────────────
+
 const SWIPE_ACTION_THRESHOLD = 100;
 const MAX_TRANSLATE = 160;
 
@@ -46,7 +46,7 @@ export default function TaskCard({
   const completed = task.status === 'completed';
   const overdue = isOverdue(task);
 
-  // ── 1. Анимация статуса (ЛР №4) ───────────────────────────
+  
   const statusProgress = useSharedValue(completed ? 1 : 0);
   useEffect(() => {
     statusProgress.value = withSpring(completed ? 1 : 0, {
@@ -69,7 +69,7 @@ export default function TaskCard({
     ),
   }));
 
-  // ── 2. Раскрытие (ЛР №4) ──────────────────────────────────
+ 
   const [expanded, setExpanded] = useState(false);
   const expandProgress = useSharedValue(0);
 
@@ -86,7 +86,7 @@ export default function TaskCard({
     overflow: 'hidden',
   }));
 
-  // ── Доп. задание ЛР №4: появление + подсветка ─────────────
+  
   const enterProgress = useSharedValue(isNew ? 0 : 1);
   const highlight = useSharedValue(0);
 
@@ -109,7 +109,7 @@ export default function TaskCard({
     borderWidth: interpolate(highlight.value, [0, 1], [1, 2]),
   }));
 
-  // ── 3. Свайп (ЛР №5) ──────────────────────────────────────
+  // Свайп 
   const translateX = useSharedValue(0);
   const startX = useSharedValue(0);
 
@@ -131,25 +131,24 @@ export default function TaskCard({
   };
 
   const panGesture = Gesture.Pan()
-    .activeOffsetX([-15, 15])          // игнорируем микро-сдвиги при тапе
-    .failOffsetY([-15, 15])            // вертикальный скролл списка не ломаем
+    .activeOffsetX([-15, 15])          
+    .failOffsetY([-15, 15])            
     .onStart(() => {
       startX.value = translateX.value;
     })
     .onUpdate((event) => {
-      // ограничиваем смещение в обе стороны (требование 2)
+      // ограничение смещения 
       const next = startX.value + event.translationX;
       translateX.value = Math.max(-MAX_TRANSLATE, Math.min(MAX_TRANSLATE, next));
     })
     .onEnd(() => {
       if (translateX.value > SWIPE_ACTION_THRESHOLD) {
-        // свайп вправо → toggle статуса
+        // свайп вправо 
         runOnJS(handleToggle)();
       } else if (translateX.value < -SWIPE_ACTION_THRESHOLD) {
-        // свайп влево → подтверждение удаления
         runOnJS(requestDelete)();
       }
-      // возврат на место через withSpring (требование 5)
+      
       translateX.value = withSpring(0, { damping: 16, stiffness: 180 });
     });
 
@@ -158,7 +157,6 @@ export default function TaskCard({
     transform: [{ translateX: translateX.value }],
   }));
 
-  // Фоновая область «Выполнить» (свайп вправо)
   const doneBgStyle = useAnimatedStyle(() => {
     const progress = interpolate(
       translateX.value,
@@ -172,7 +170,6 @@ export default function TaskCard({
     };
   });
 
-  // Фоновая область «Удалить» (свайп влево)
   const deleteBgStyle = useAnimatedStyle(() => {
     const progress = interpolate(
       translateX.value,
@@ -188,12 +185,12 @@ export default function TaskCard({
 
   return (
     <View style={styles.swipeContainer}>
-      {/* Фоновые действия под карточкой */}
+      {}
       <Animated.View style={[styles.bgAction, styles.bgLeft, doneBgStyle]}>
-        <Text style={styles.bgText}>✓ Выполнить</Text>
+        <Text style={styles.bgText}>Выполнить</Text>
       </Animated.View>
       <Animated.View style={[styles.bgAction, styles.bgRight, deleteBgStyle]}>
-        <Text style={styles.bgText}>Удалить 🗑</Text>
+        <Text style={styles.bgText}>Удалить</Text>
       </Animated.View>
 
       <GestureDetector gesture={panGesture}>

@@ -11,6 +11,7 @@ interface AppInputProps {
   error?: string;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   maxLength?: number;
+  secureTextEntry?: boolean;
 }
 
 export default function AppInput({
@@ -21,6 +22,7 @@ export default function AppInput({
   error,
   autoCapitalize = 'sentences',
   maxLength,
+  secureTextEntry,
 }: AppInputProps) {
   const { colors } = useTheme();
 
@@ -38,6 +40,7 @@ export default function AppInput({
         placeholderTextColor={colors.secondaryText}
         autoCapitalize={autoCapitalize}
         maxLength={maxLength}
+        secureTextEntry={secureTextEntry}
         style={[
           styles.input,
           {
