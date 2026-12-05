@@ -4,11 +4,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import Screen from '../../../src/components/ui/Screen';
 import AppButton from '../../../src/components/ui/AppButton';
 import EmptyState from '../../../src/components/ui/EmptyState';
-import { useTasks } from '../../../src/hooks/useTasks';
 import { useTheme } from '../../../src/hooks/useTheme';
 import { TaskPriority } from '../../../src/types/task';
 import { isOverdue } from '../../../src/utils/task';
 import { radius, spacing } from '../../../src/theme/spacing';
+import {
+  useDeleteTaskMutation,
+  useTaskQuery,
+  useUpdateTaskMutation,
+} from '../../../src/features/tasks/useTasksQuery';
 
 const priorityLabel: Record<TaskPriority, string> = {
   high: 'высокий',
@@ -18,11 +22,22 @@ const priorityLabel: Record<TaskPriority, string> = {
 
 export default function TaskDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getTaskById, toggleTaskStatus, removeTask } = useTasks();
   const { colors } = useTheme();
-  const task = getTaskById(id);
+  const { data: task, isLoading, isError, refetch } = useTaskQuery(id);
+  const updateMutation = useUpdateTaskMutation();
+  const deleteMutation = useDeleteTaskMutation();
 
-  if (!task) {
+  if (isLoading) {
+    return (
+      <Screen>
+        <View style={styles.center}>
+          <Text style={{ color: colors.text }}>Загрузка…</Text>
+        </View>
+      </Screen>
+    );
+  }
+
+  if (isError || !task) {
     return (
       <Screen>
         <EmptyState
@@ -31,8 +46,8 @@ export default function TaskDetailsScreen() {
           description="Возможно, она была удалена"
           action={
             <AppButton
-              title="К списку"
-              onPress={() => router.back()}
+              title="Повторить"
+              onPress={() => refetch()}
               fullWidth={false}
             />
           }
@@ -52,9 +67,7 @@ export default function TaskDetailsScreen() {
           { backgroundColor: colors.card, borderColor: colors.border },
         ]}
       >
-        <Text style={[styles.title, { color: colors.text }]}>
-          {task.title}
-        </Text>
+        <Text style={[styles.title, { color: colors.text }]}>{task.title}</Text>
         <Text style={[styles.row, { color: colors.secondaryText }]}>
           Предмет: {task.subject}
         </Text>
@@ -84,7 +97,12 @@ export default function TaskDetailsScreen() {
         <AppButton
           title={completed ? 'Вернуть в работу' : 'Отметить выполненной'}
           variant={completed ? 'secondary' : 'primary'}
-          onPress={() => toggleTaskStatus(task.id)}
+          onPress={() =>
+            updateMutation.mutate({
+              id: task.id,
+              input: { status: completed ? 'active' : 'completed' },
+            })
+          }
         />
         <AppButton
           title="Редактировать"
@@ -97,10 +115,10 @@ export default function TaskDetailsScreen() {
           }
         />
         <AppButton
-          title="Удалить"
+          title={deleteMutation.isPending ? 'Удаление…' : 'Удалить'}
           variant="danger"
-          onPress={() => {
-            removeTask(task.id);
+          onPress={async () => {
+            await deleteMutation.mutateAsync(task.id);
             router.back();
           }}
         />
@@ -119,4 +137,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '700', marginBottom: spacing.sm },
   row: { fontSize: 15, marginBottom: spacing.xs },
   actions: { gap: spacing.sm },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

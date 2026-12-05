@@ -1,10 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
-import Animated, {
-  FadeInDown,
-  FadeOutUp,
-  Layout,
-} from 'react-native-reanimated';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown, FadeOutUp, Layout } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import Screen from '../../src/components/ui/Screen';
 import AppButton from '../../src/components/ui/AppButton';
@@ -12,19 +8,29 @@ import AppInput from '../../src/components/ui/AppInput';
 import EmptyState from '../../src/components/ui/EmptyState';
 import ProgressBar from '../../src/components/ui/ProgressBar';
 import TaskCard from '../../src/components/task/TaskCard';
-import { useTasks } from '../../src/hooks/useTasks';
 import { useTheme } from '../../src/hooks/useTheme';
 import {
-  filterTasks,
-  getTaskStats,
-  sortByPriority,
-} from '../../src/utils/task';
+  useDeleteTaskMutation,
+  useTasksListQuery,
+  useUpdateTaskMutation,
+} from '../../src/features/tasks/useTasksQuery';
+import { filterTasks, getTaskStats, sortByPriority } from '../../src/utils/task';
 import { spacing } from '../../src/theme/spacing';
 
 export default function IndexScreen() {
-  const { tasks, toggleTaskStatus, removeTask } = useTasks();
   const { colors } = useTheme();
   const [query, setQuery] = useState('');
+
+  const {
+    data: tasks = [],
+    isLoading,
+    isError,
+    refetch,
+    isRefetching,
+  } = useTasksListQuery();
+
+  const updateMutation = useUpdateTaskMutation();
+  const deleteMutation = useDeleteTaskMutation();
 
   const stats = useMemo(() => getTaskStats(tasks), [tasks]);
   const visible = useMemo(
@@ -34,11 +40,9 @@ export default function IndexScreen() {
 
   const prevIdsRef = useRef<Set<string> | null>(null);
   const newestIdRef = useRef<string | null>(null);
-
   const currentIds = new Set(tasks.map((t) => t.id));
 
   if (prevIdsRef.current === null) {
-   
     prevIdsRef.current = currentIds;
   } else {
     for (const id of currentIds) {
@@ -48,6 +52,37 @@ export default function IndexScreen() {
       }
     }
     prevIdsRef.current = currentIds;
+  }
+
+  if (isLoading) {
+    return (
+      <Screen padded>
+        <View style={styles.center}>
+          <Text style={{ color: colors.text }}>Загрузка…</Text>
+        </View>
+      </Screen>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Screen padded>
+        <EmptyState
+          icon="⚠️"
+          title="Не удалось загрузить задачи"
+          description="Проверьте сеть и попробуйте снова"
+          action={
+            <AppButton
+              title="Повторить"
+              onPress={() => {
+                refetch();
+              }}
+              fullWidth={false}
+            />
+          }
+        />
+      </Screen>
+    );
   }
 
   return (
@@ -86,6 +121,15 @@ export default function IndexScreen() {
       <FlatList
         data={visible}
         keyExtractor={(item) => item.id}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => {
+              refetch();
+            }}
+            tintColor={colors.primary}
+          />
+        }
         renderItem={({ item }) => (
           <Animated.View
             entering={FadeInDown.duration(300)}
@@ -98,8 +142,17 @@ export default function IndexScreen() {
               onPress={(id) =>
                 router.push({ pathname: '/task/[id]', params: { id } })
               }
-              onToggle={toggleTaskStatus}
-              onDelete={removeTask}
+              onToggle={async (id) => {
+                await updateMutation.mutateAsync({
+                  id,
+                  input: {
+                    status: item.status === 'active' ? 'completed' : 'active',
+                  },
+                });
+              }}
+              onDelete={async (id) => {
+                await deleteMutation.mutateAsync(id);
+              }}
             />
           </Animated.View>
         )}
@@ -142,4 +195,5 @@ const styles = StyleSheet.create({
   },
   addButton: { flexGrow: 1 },
   list: { paddingBottom: spacing.lg },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

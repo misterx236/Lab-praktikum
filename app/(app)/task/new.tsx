@@ -3,14 +3,10 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Screen from '../../../src/components/ui/Screen';
 import TaskForm from '../../../src/components/task/TaskForm';
-import { useTasks } from '../../../src/hooks/useTasks';
 import { useTheme } from '../../../src/hooks/useTheme';
 import { TaskPriority } from '../../../src/types/task';
-import {
-  clearDraft,
-  loadDraft,
-  saveDraft,
-} from '../../../src/storage/draft';
+import { clearDraft, loadDraft, saveDraft } from '../../../src/storage/draft';
+import { useCreateTaskMutation } from '../../../src/features/tasks/useTasksQuery';
 import { spacing } from '../../../src/theme/spacing';
 
 interface InitialState {
@@ -20,8 +16,8 @@ interface InitialState {
 }
 
 export default function NewTaskScreen() {
-  const { createTask } = useTasks();
   const { colors } = useTheme();
+  const createMutation = useCreateTaskMutation();
   const [loaded, setLoaded] = useState(false);
   const [initial, setInitial] = useState<InitialState>({
     title: '',
@@ -68,12 +64,12 @@ export default function NewTaskScreen() {
     [loaded]
   );
 
-  const handleSubmit = (
+  const handleSubmit = async (
     title: string,
     subject: string,
     priority: TaskPriority
   ) => {
-    createTask({ title, subject, priority });
+    await createMutation.mutateAsync({ title, subject, priority });
     clearDraft();
     router.back();
   };
@@ -94,7 +90,7 @@ export default function NewTaskScreen() {
         initialTitle={initial.title}
         initialSubject={initial.subject}
         initialPriority={initial.priority}
-        submitLabel="Добавить"
+        submitLabel={createMutation.isPending ? 'Сохранение…' : 'Добавить'}
         onSubmit={handleSubmit}
         onDraftChange={handleDraftChange}
       />
@@ -103,5 +99,10 @@ export default function NewTaskScreen() {
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
 });

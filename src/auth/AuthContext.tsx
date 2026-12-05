@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   AuthCredentials,
   AuthError,
@@ -20,6 +21,7 @@ export interface AuthContextValue {
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const qc = useQueryClient();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -55,7 +57,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await removeToken();
     setAccessToken(null);
     setUser(null);
-  }, []);
+    qc.clear();
+  }, [qc]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

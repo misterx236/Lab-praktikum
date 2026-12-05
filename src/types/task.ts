@@ -27,3 +27,12 @@ export interface TaskStats {
   active: number;
   completed: number;
 }
+
+// серверные ответы
+export interface TaskListResponse {
+  items: Task[];
+}
+
+export interface TaskResponse {
+  item: Task;
+}
